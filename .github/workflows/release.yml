@@ -1,0 +1,43 @@
+name: Publish Release
+
+# 打 v* 标签并 push 后，自动创建 GitHub Release 并上传两个压缩包。
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build archives
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p dist
+          # 便携包：解压即用，双击 HTML
+          zip -q -r "dist/ams-multicolor-disc-${TAG}-portable.zip" \
+            "花样唱片.html" css js samples \
+            README.md LICENSE THIRD_PARTY_NOTICES.md
+          # 源码包：含文档、测试脚本、计划书
+          zip -q -r "dist/ams-multicolor-disc-${TAG}-source.zip" \
+            README.md LICENSE THIRD_PARTY_NOTICES.md .gitignore \
+            "花样唱片.html" start.html css js docs tools samples \
+            "三模块整合与SVG切割重写计划书.md" \
+            -x 'out/*' 'backup/*' 'dist/*' '.git/*'
+          ls -lh dist/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "AMS 多色圆片生成器 ${{ github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            dist/*-portable.zip
+            dist/*-source.zip

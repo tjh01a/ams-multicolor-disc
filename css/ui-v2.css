@@ -1,0 +1,446 @@
+/*!
+ * ui-v2.css — 主程序 UI / UX 重构（覆盖式，最后加载）
+ *
+ * 设计目标：现代简约 · 一个软件两种密度（小白一键 / 高级）
+ * 硬约束：不删、不改名、不移动任何已有 DOM 节点与 id；
+ *         所有颜色走 theme.css 的 CSS 变量，深浅色自动适配。
+ * 回退：删掉 HTML 里这一行 <link> 即可完全回到旧界面。
+ */
+:root {
+  --v2-top: 56px;
+  --v2-side: 360px;
+  --v2-gap: 16px;
+  --v2-r: 14px;
+  --v2-t: 160ms cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------------------------------------------------------------- 基础 */
+html.ui-v2 body,
+html.ui-v2[data-theme="dark"] body {
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.55;
+}
+html.ui-v2 #app {
+  height: calc(100vh - var(--v2-top));
+  grid-template-columns: var(--v2-side) 1fr;
+}
+html.ui-v2 * { -webkit-tap-highlight-color: transparent; }
+
+/* ---------------------------------------------------------------- 顶栏 */
+.v2-topbar {
+  height: var(--v2-top);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+}
+.v2-logo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v2-logo .v2-dot {
+  width: 30px; height: 30px; flex: 0 0 30px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  display: grid; place-items: center;
+  font-size: 16px;
+}
+.v2-logo b { font-size: 14px; font-weight: 650; letter-spacing: .01em; white-space: nowrap; }
+.v2-logo small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+.v2-modes {
+  display: flex; gap: 3px; padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.v2-modes button {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 6px 15px; border-radius: 999px;
+  font: inherit; font-size: 12px; font-weight: 600;
+  color: var(--ink-2);
+  transition: background var(--v2-t), color var(--v2-t);
+  white-space: nowrap;
+}
+.v2-modes button:hover { color: var(--accent); }
+.v2-modes button.on {
+  background: var(--accent); color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.v2-summary {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v2-summary i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ok); flex: 0 0 7px;
+}
+.v2-summary.busy i { background: #d99a2b; }
+.v2-summary.err i { background: var(--warn); }
+
+/* ---------------------------------------------------------------- 左栏品牌条 */
+html.ui-v2 #panel { background: var(--panel); border-right: 1px solid var(--line); }
+html.ui-v2 .brand {
+  height: 40px; padding: 0 14px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+}
+html.ui-v2 .brand .mark,
+html.ui-v2 .brand .bt { display: none; }
+html.ui-v2 .brand::before {
+  content: '控制台';
+  font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  color: var(--muted);
+  margin-right: auto;
+}
+html.ui-v2 .brand .acts { margin-left: auto; display: flex; gap: 5px; }
+html.ui-v2 .brand .acts .ghost {
+  width: 28px; height: 28px; padding: 0;
+  border-radius: 8px; border-color: transparent;
+  display: grid; place-items: center;
+  background: transparent; color: var(--ink-2);
+}
+html.ui-v2 .brand .acts .ghost:hover { background: var(--accent-soft); color: var(--accent); }
+
+html.ui-v2 .scroll { padding: var(--v2-gap); }
+html.ui-v2 .scroll::-webkit-scrollbar-thumb { background: var(--line-2); }
+
+/* ---------------------------------------------------------------- 卡片 */
+html.ui-v2 .card {
+  border: 0;
+  box-shadow: none;
+  background: var(--bg-2);
+  border-radius: var(--v2-r);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+html.ui-v2 .card h2 {
+  margin: 0 0 14px;
+  font-size: 12.5px; font-weight: 650;
+  color: var(--ink);
+  letter-spacing: .02em;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 9px;
+}
+html.ui-v2 .card h2 i {
+  width: 20px; height: 20px; flex: 0 0 20px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+  font-size: 10.5px; font-style: normal; font-weight: 700;
+  display: grid; place-items: center;
+}
+html.ui-v2 .card h2::after {
+  content: '⌄';
+  margin-left: auto;
+  font-size: 13px; color: var(--muted);
+  transform: rotate(0deg);
+  transition: transform var(--v2-t);
+}
+html.ui-v2 .card.collapsed h2::after { transform: rotate(-90deg); }
+html.ui-v2 .card.collapsed > *:not(h2) { display: none; }
+
+/* ---------------------------------------------------------------- 表单控件 */
+html.ui-v2 .grid2, html.ui-v2 .grid3 { gap: 10px; }
+html.ui-v2 .fld { margin-bottom: 10px; }
+html.ui-v2 .fld > span {
+  font-size: 10.5px; color: var(--muted);
+  letter-spacing: .02em; margin-bottom: 5px;
+  display: block;
+}
+html.ui-v2 .fld > span b { color: var(--accent); }
+html.ui-v2 .fld input[type=number],
+html.ui-v2 .fld select {
+  width: 100%; height: 32px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 9px;
+  padding: 0 9px;
+  color: var(--ink);
+  font: inherit; font-variant-numeric: tabular-nums;
+  transition: border-color var(--v2-t), box-shadow var(--v2-t);
+}
+html.ui-v2 .fld input:focus,
+html.ui-v2 .fld select:focus {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+html.ui-v2 .fld em { right: 8px; color: var(--muted); font-size: 10px; }
+html.ui-v2 .fld input[type=range] { accent-color: var(--accent); }
+
+/* 段控件 → pill */
+html.ui-v2 .seg { gap: 4px; flex-wrap: wrap; }
+html.ui-v2 .seg button {
+  flex: 1 1 auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  border-radius: 999px;
+  min-height: 30px; padding: 4px 10px;
+  font: inherit; font-size: 11.5px;
+  cursor: pointer;
+  transition: all var(--v2-t);
+}
+html.ui-v2 .seg button:hover { border-color: var(--accent); color: var(--accent); }
+html.ui-v2 .seg button.on {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .10);
+}
+html.ui-v2 .seg input[type=number] { max-width: 56px; }
+html.ui-v2 .seg.preset { margin-bottom: 12px; }
+
+/* 页签 */
+html.ui-v2 .tabs {
+  background: transparent;
+  border: 0; padding: 0; gap: 4px;
+  margin-bottom: 12px;
+}
+html.ui-v2 .tabs button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  border-radius: 9px;
+  min-height: 30px;
+  font-size: 10.5px;
+  transition: all var(--v2-t);
+}
+html.ui-v2 .tabs button.on {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .10);
+}
+
+/* 小标题 / 提示 / 复选 */
+html.ui-v2 .subhead {
+  font-size: 10.5px; font-weight: 650; letter-spacing: .06em;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 12px; margin: 14px 0 8px;
+}
+html.ui-v2 .subhead::before { display: none; }
+html.ui-v2 .hint { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+html.ui-v2 .chk { font-size: 11.5px; color: var(--ink-2); }
+html.ui-v2 .chk input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+/* 拖入区 */
+html.ui-v2 .drop {
+  border: 1.5px dashed var(--line-2);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 18px 12px;
+  transition: border-color var(--v2-t), background var(--v2-t);
+}
+html.ui-v2 .drop:hover, html.ui-v2 .drop.over {
+  border-color: var(--accent); background: var(--accent-soft);
+}
+/* 图案库缩略图 */
+html.ui-v2 .libCell {
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--panel);
+  transition: all var(--v2-t);
+}
+html.ui-v2 .libCell:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+/* ---------------------------------------------------------------- 底部操作条 */
+html.ui-v2 .dock {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  padding: 12px 16px 14px;
+}
+html.ui-v2 .dock-row { margin-bottom: 8px; }
+html.ui-v2 .dock button.primary {
+  height: 42px; width: 100%;
+  border: 0; border-radius: 11px;
+  background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 650; letter-spacing: .01em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+  transition: transform var(--v2-t), opacity var(--v2-t);
+}
+html.ui-v2 .dock button.primary:hover { transform: translateY(-1px); }
+html.ui-v2 .dock button.primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+html.ui-v2 .dock .status {
+  font-size: 10.5px; color: var(--muted);
+  margin-top: 8px; min-height: 15px;
+  text-align: center;
+}
+html.ui-v2 button.ghost, html.ui-v2 .btn.ghost {
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--panel); color: var(--ink-2);
+}
+html.ui-v2 button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------------------------------------------------------------- 舞台 */
+html.ui-v2 #stage { background: var(--bg); }
+html.ui-v2 .hud {
+  top: 14px; right: 14px; left: auto;
+  display: flex; gap: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .07);
+}
+html.ui-v2 .hud .stat { padding: 3px 12px; border-right: 1px solid var(--line); }
+html.ui-v2 .hud .stat:last-child { border-right: 0; }
+html.ui-v2 .hud b { font-variant-numeric: tabular-nums; }
+html.ui-v2 .viewtools {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 7px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .07);
+}
+html.ui-v2 .viewtools button { border-radius: 999px; }
+html.ui-v2 .legend {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .07);
+  max-height: 42vh;
+}
+html.ui-v2 .warns { border-radius: 10px; }
+html.ui-v2 .busy { border-radius: 999px; }
+
+/* ---------------------------------------------------------------- 小白模式向导 */
+.v2-wizard { display: none; }
+html.ui-simple .v2-wizard { display: block; }
+.v2-wizard .v2-step { margin-bottom: 22px; }
+.v2-wizard .v2-step-h {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 12px; font-weight: 650; color: var(--ink);
+  margin-bottom: 10px;
+}
+.v2-wizard .v2-step-h span {
+  width: 20px; height: 20px; flex: 0 0 20px;
+  border-radius: 6px;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-size: 10.5px;
+}
+.v2-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.v2-choice {
+  border: 1.5px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 14px 8px 12px;
+  cursor: pointer;
+  text-align: center;
+  font: inherit;
+  color: var(--ink);
+  transition: all var(--v2-t);
+}
+.v2-choice:hover { border-color: var(--accent); transform: translateY(-2px); }
+.v2-choice.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .08);
+}
+.v2-choice i {
+  display: block; font-style: normal;
+  font-size: 22px; line-height: 1.2; margin-bottom: 6px;
+  color: var(--accent);
+}
+.v2-choice b { display: block; font-size: 12px; font-weight: 650; }
+.v2-choice small { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.v2-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.v2-pill {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit; font-size: 11.5px;
+  cursor: pointer;
+  transition: all var(--v2-t);
+}
+.v2-pill:hover { border-color: var(--accent); color: var(--accent); }
+.v2-pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.v2-layers.hide { display: none !important; }
+.v2-pills .v2-pill { padding: 6px 12px; }
+.v2-go {
+  width: 100%; height: 52px;
+  border: 0; border-radius: 14px;
+  background: var(--accent); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
+  transition: transform var(--v2-t), opacity var(--v2-t);
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+}
+.v2-go:hover { transform: translateY(-2px); }
+.v2-go:disabled { opacity: .55; cursor: wait; transform: none; }
+.v2-note {
+  text-align: center; font-size: 10.5px; color: var(--muted);
+  margin-top: 12px; line-height: 1.6;
+}
+.v2-note a { color: var(--accent); cursor: pointer; text-decoration: none; border-bottom: 1px dashed currentColor; }
+.v2-state {
+  margin-top: 14px; padding: 10px 12px;
+  border-radius: 10px; background: var(--bg);
+  font-size: 10.5px; color: var(--ink-2);
+  display: flex; align-items: center; gap: 8px;
+}
+.v2-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: 0 0 7px; }
+
+/* 小白模式：收起几乎全部高级控件，只按需露出图案 / 尺寸 */
+html.ui-simple #scrollArea > .card { display: none !important; }
+html.ui-simple.show-pattern #scrollArea > .card[data-v2-group="pattern"] { display: block !important; }
+html.ui-simple.show-disc #scrollArea > .card[data-v2-group="disc"] { display: block !important; }
+html.ui-simple .dock { display: none; }
+html.ui-simple .hud { display: none; }
+html.ui-simple .legend { max-height: 26vh; }
+html.ui-simple .brand::before { content: '一键模式'; }
+/* 按需露出时，也把页签与无关 pane 收掉，保持干净 */
+html.ui-simple.show-pattern #srcTabs { display: none !important; }
+html.ui-simple.show-pattern .pane { display: none !important; }
+html.ui-simple.show-pattern.show-lib #paneLib { display: block !important; }
+html.ui-simple.show-pattern.show-file #paneFile { display: block !important; }
+html.ui-simple #paneFile > *:not(.drop):not(#fileInfo) { display: none !important; }
+html.ui-simple #paneLib .grid2 { display: none !important; }
+/* P4：跨模块「我的素材」抽屉 */
+.v2-inbox { margin-bottom: 14px; }
+.v2-inbox .subhead { margin-top: 0; border-top: 0; padding-top: 0; }
+.v2-inbox .lib-grid { max-height: 190px; }
+.v2-inbox .libCell { min-height: 74px; }
+.v2-inbox .libCell svg { max-height: 58px; }
+html.ui-simple.show-disc #scrollArea > .card[data-v2-group="disc"] > *:not(h2):not(.fld) { display: none !important; }
+
+/* ---------------------------------------------------------------- 高级模式：高级参数可收起 */
+html.ui-pro .v2-extra-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 0 12px; padding: 5px 11px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--panel); color: var(--ink-2);
+  font: inherit; font-size: 10.5px; cursor: pointer;
+}
+html.ui-pro .v2-extra-toggle:hover { border-color: var(--accent); color: var(--accent); }
+html.ui-pro:not(.ui-pro-extra) .v2-extra { display: none !important; }
+html.ui-pro-extra .v2-extra-toggle { border-color: var(--accent); color: var(--accent); }
+html.ui-simple .v2-extra-toggle { display: none !important; }
+
+/* ---------------------------------------------------------------- 深色微调 */
+html.ui-v2[data-theme="dark"] .v2-modes,
+html.ui-v2[data-theme="dark"] .v2-state { background: var(--bg-2); }
+html.ui-v2[data-theme="dark"] .v2-choice,
+html.ui-v2[data-theme="dark"] .v2-pill { background: var(--panel); }
+html.ui-v2[data-theme="dark"] .card { background: var(--bg-2); }
+
+/* ---------------------------------------------------------------- 响应式 / 无障碍 */
+@media (max-width: 1120px) {
+  :root { --v2-side: 320px; }
+  .v2-logo small { display: none; }
+}
+@media (max-width: 900px) {
+  .v2-summary { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ui-v2 *, html.ui-v2 *::before, html.ui-v2 *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}

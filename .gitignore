@@ -1,0 +1,13 @@
+# 构建产物与发布包
+dist/
+out/
+backup/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

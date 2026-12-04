@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS 多色圆片生成器 · 等分拼色 + 图案 3MF</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/ui-v2.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header class="brand">
+      <div class="mark">◎</div>
+      <div class="bt">
+        <h1>AMS 多色圆片</h1>
+        <p>等分拼色 + 图案 / 纹理 → 多部件 3MF</p>
+      </div>
+      <div class="acts">
+        <a class="ghost sm" id="lnkGallery" href="#" data-magic-page="index.html" target="_blank" rel="noopener">✦</a>
+        <a class="ghost sm" id="lnkCover" href="#" data-magic-page="cover.html" target="_blank" rel="noopener">♫</a>
+        <button class="ghost sm" id="btnTheme">◐</button>
+        <button class="ghost sm" id="btnHelp" title="使用说明">?</button>
+      </div>
+    </header>
+
+    <div class="scroll" id="scrollArea">
+
+      <!-- ① 圆片 -->
+      <section class="card">
+        <h2><i>1</i>圆片参数</h2>
+        <div class="seg preset" id="segDisc">
+          <button data-d="305" data-hole="7.5">唱片 305</button>
+          <button data-d="250" data-hole="7.5">250</button>
+          <button data-d="200" data-hole="7.5">200</button>
+          <button data-d="170" data-hole="7.5">170</button>
+        </div>
+        <div class="grid2">
+          <label class="fld"><span>直径 D</span><input id="D" type="number" value="60" min="10" max="400" step="1"><em>mm</em></label>
+          <label class="fld"><span>厚度 T</span><input id="T" type="number" value="1" min="0.2" max="10" step="0.2"><em>mm</em></label>
+        </div>
+        <div class="fld block">
+          <span>厚度层数（每层 0.20mm） <b id="layerInfo">5 层 = 1.00mm</b></span>
+          <div class="seg" id="segLayers">
+            <button data-l="1">1</button>
+            <button data-l="2">2</button>
+            <button data-l="3">3</button>
+            <button data-l="4">4</button>
+            <button data-l="5" class="on">5</button>
+          </div>
+        </div>
+
+        <div class="fld block">
+          <span>唱片层结构</span>
+          <div class="seg" id="segRecord">
+            <button data-rec="off">普通叠加</button>
+            <button data-rec="on" class="on">唱片模式 · 首尾透明盖板 + 中间彩色</button>
+          </div>
+          <div class="hint" style="margin-top:6px">首尾层是完整圆盘（透明耗材，忽略该层图案）；中间层按线条切开成可上色分区并自动分配不同耗材</div>
+          <button class="ghost" id="applyAllArt" style="margin-top:8px;width:100%">把当前图案应用到所有中间层</button>
+        </div>
+
+        <div class="fld block">
+          <span>厚度模式</span>
+          <div class="seg" id="segStack">
+            <button data-stack="add" class="on">累加（一份图案做厚）</button>
+            <button data-stack="over">叠加（每层各自图案）</button>
+          </div>
+        </div>
+
+        <div class="seg preset" id="segGap">
+          <button data-gap="0" class="on">无缝整圆</button>
+          <button data-gap="0.15">色块间留细缝</button>
+        </div>
+        <div class="fld block">
+          <span>等分数 N · 0 = 整圆不分</span>
+          <div class="seg" id="segN">
+            <button data-n="2">2</button>
+            <button data-n="3">3</button>
+            <button data-n="4" class="on">4</button>
+            <button data-n="6">6</button>
+            <button data-n="8">8</button>
+            <input id="N" type="number" value="4" min="0" max="12" step="1">
+          </div>
+        </div>
+        <div class="grid3">
+          <label class="fld"><span>起始角</span><input id="startAngle" type="number" value="0" min="0" max="360" step="1"><em>°</em></label>
+          <label class="fld"><span>扇形间隙</span><input id="gap" type="number" value="0" min="0" max="5" step="0.05"><em>mm</em></label>
+          <label class="fld"><span>中心孔</span><input id="hole" type="number" value="0" min="0" max="200" step="1"><em>mm</em></label>
+        </div>
+      </section>
+
+      <!-- ② 图案 -->
+      <section class="card">
+        <h2><i>2</i>图案 / 纹理</h2>
+        <div class="tabs tabs6" id="srcTabs">
+          <button data-src="none" class="on">纯扇形</button>
+          <button data-src="file">上传图案</button>
+          <button data-src="lib">图案库</button>
+          <button data-src="texture">内置纹理</button>
+          <button data-src="bead">拼豆网格</button>
+          <button data-src="text">文字</button>
+        </div>
+
+        <div class="paint-layers hide" id="paintLayers"></div>
+
+
+        <div class="pane hide" id="paneFile">
+          <div class="drop" id="drop">
+            <b>拖入 SVG 矢量图</b>
+            <span>按线条完整切开圆片 · 每一块单独上色</span>
+            <input type="file" id="file" accept=".svg,.png,.jpg,.jpeg" hidden>
+          </div>
+          <div class="hint" id="fileInfo">SVG 里的线条是「刀路」：每个封闭区域 = 一个可单独填色的部件</div>
+
+          <div class="subhead">图案净化（位图描摹 SVG）</div>
+          <label class="chk"><input id="traceClean" type="checkbox" checked> 自动清理白底 / 抗锯齿色阶 / 画布边框</label>
+          <div class="grid2" style="margin-top:8px">
+            <label class="fld"><span>净化强度</span><select id="traceStrength">
+              <option value="loose">宽松 · 多留细节</option>
+              <option value="standard" selected>标准（推荐）</option>
+              <option value="strict">严格 · 更干净</option>
+            </select></label>
+          </div>
+          <div class="hint" id="traceInfo">自动识别位图描摹输出，只保留深色墨线；手绘线稿原样放行</div>
+
+          <div class="subhead">切割参数</div>
+          <div class="grid2">
+            <label class="fld"><span>切割槽宽 <b id="cutSlotV">0.60</b> mm</span>
+              <input id="cutSlot" type="range" min="0.3" max="1.5" step="0.05" value="0.6"></label>
+            <label class="fld"><span>细节强度</span><select id="cutDetail">
+              <option value="simple">简 · 块数最少</option>
+              <option value="standard" selected>标准 · 推荐</option>
+              <option value="fine">精细 · 还原每根线</option>
+            </select></label>
+          </div>
+          <div class="checks">
+            <label class="chk"><input id="cutLineSplit" type="checkbox"> 线条也拆成多个部件（可给描边分色）</label>
+            <label class="chk"><input id="cutTextAsCut" type="checkbox" checked> 文字转曲：把标题切成可上色的字块</label>
+            <label class="chk"><input id="cutTextFine" type="checkbox" checked> 文字精细模式：保留字腔与汉字小笔画（推荐）</label>
+            <label class="chk"><input id="cutIgnoreBg" type="checkbox" checked> 忽略铺满画布的背景色块（白底线稿）</label>
+          </div>
+          <div class="hint" id="cutInfo">标准 · 槽宽 0.60mm · 线条为单独部件</div>
+
+          <div class="subhead">位图（旧通道 · P6 重做）</div>
+          <div class="grid2">
+            <label class="fld"><span>量化色数</span><select id="kColors">
+              <option value="auto" selected>自动</option>
+              <option value="3">3 色</option>
+              <option value="4">4 色</option>
+              <option value="5">5 色</option>
+              <option value="6">6 色</option>
+              <option value="8">8 色</option>
+            </select></label>
+            <label class="fld"><span>矢量化精度</span><input id="res" type="number" value="240" min="64" max="512" step="8"><em>px</em></label>
+          </div>
+        </div>
+
+        <div class="pane hide" id="paneLib">
+          <div class="subhead">魔法阵（12 原型 · 20 变体 · 可调）</div>
+          <div class="lib-grid" id="magicGrid"></div>
+          <div class="grid2">
+            <label class="fld"><span>变体 <b id="mvV">1</b>/20</span>
+              <input id="magicVar" type="range" min="1" max="20" step="1" value="1"></label>
+            <label class="fld"><span>密度 <b id="mdV">100</b>%</span>
+              <input id="magicDens" type="range" min="60" max="160" step="5" value="100"></label>
+          </div>
+          <div class="subhead">封面纹样（12 版式 · 黑胶 / CD / 日版 DVD / 腰封）</div>
+          <div class="lib-grid" id="coverGrid"></div>
+          <div class="subhead">图案库（30 种）</div>
+          <div class="hint" id="libInfo">点一个图案即可套到圆片上，按线条完整切开；槽宽与细节强度在「上传图案」里调。</div>
+          <div class="lib-grid" id="libGrid"></div>
+        </div>
+
+        <div class="pane hide" id="paneTex">
+          <label class="fld block"><span>纹理</span><select id="texSel"></select></label>
+          <div id="texParams"></div>
+        </div>
+
+        <div class="pane hide" id="paneText">
+          <label class="fld block"><span>文字内容（回车换行）</span>
+            <textarea id="txtContent" rows="2" placeholder="MAGIC CIRCLE">MAGIC CIRCLE</textarea>
+          </label>
+          <div class="grid2">
+            <label class="fld"><span>排版</span><select id="txtLayout">
+              <option value="arc" selected>环绕一圈</option>
+              <option value="doubleArc">双环环绕</option>
+              <option value="line">横排</option>
+              <option value="repeat">环形重复</option>
+            </select></label>
+            <label class="fld"><span>字体</span><select id="txtFont">
+              <option value="hei" selected>黑体</option>
+              <option value="song">宋体</option>
+              <option value="kai">楷体</option>
+              <option value="yuan">圆体</option>
+              <option value="mono">等宽</option>
+              <option value="en">英文衬线</option>
+            </select></label>
+          </div>
+          <div class="grid2">
+            <label class="fld"><span>字号 <b id="txtSizeV">8.0</b> mm</span>
+              <input id="txtSize" type="range" min="2" max="20" step="0.5" value="8"></label>
+            <label class="fld"><span>字距 <b id="txtSpV">10</b>%</span>
+              <input id="txtSpacing" type="range" min="-30" max="200" step="5" value="10"></label>
+          </div>
+          <div class="grid2">
+            <label class="fld"><span>半径 <b id="txtRadV">78</b>%</span>
+              <input id="txtRadius" type="range" min="20" max="100" step="1" value="78"></label>
+            <label class="fld"><span>起始角</span><input id="txtStart" type="number" value="90" step="5"><em>°</em></label>
+          </div>
+          <div class="grid2">
+            <label class="fld"><span>朝向</span><select id="txtFacing">
+              <option value="out" selected>字头朝外</option>
+              <option value="in">字头朝内</option>
+            </select></label>
+            <label class="fld"><span>重复次数</span><input id="txtRepeat" type="number" value="3" min="1" max="12" step="1"></label>
+          </div>
+          <label class="fld block"><span>拆分方式</span><select id="txtDivide">
+            <option value="glyph" selected>每个字母一个部件</option>
+            <option value="block">整段合成一个部件</option>
+          </select></label>
+          <div class="checks"><label class="chk"><input type="checkbox" id="txtBold"><span>粗体</span></label></div>
+          <div class="grid2">
+            <label class="fld"><span>偏移 X</span><input id="txtDx" type="number" value="0" step="0.5"><em>mm</em></label>
+            <label class="fld"><span>偏移 Y</span><input id="txtDy" type="number" value="0" step="0.5"><em>mm</em></label>
+          </div>
+          <label class="fld"><span>整体旋转</span><input id="txtRot" type="number" value="0" min="-180" max="180" step="1"><em>°</em></label>
+          <div class="hint" id="txtInfo">每个字母会成为一个独立部件，导入拓竹后可逐字上色</div>
+        </div>
+
+        <div class="pane hide" id="paneBead">
+          <div class="fld block">
+            <span>每边格数 <b id="beadNv">12</b> · 格子 <b id="beadSize">5.00</b>mm</span>
+            <input id="beadN" type="range" min="4" max="40" value="12" step="1">
+          </div>
+          <div class="hint" id="beadInfo">圆内 0 格</div>
+          <p class="tip" style="margin:2px 0 0">格子里没有图案时：每个格子都是独立部件，自行逐格上色。<br>先上传 SVG/PNG 再切到「拼豆网格」：按图案每个色块归组，一个色块＝一个部件，点几次就填好色。</p>
+        </div>
+
+        <div class="pane hide" id="paneXform">
+          <div class="fld block">
+            <span>缩放 X <b id="pScaleV">100%</b></span>
+            <input id="pScale" type="range" min="10" max="300" value="100" step="1">
+          </div>
+          <div class="fld block">
+            <span>缩放 Y <b id="pScaleYV">100%</b></span>
+            <input id="pScaleY" type="range" min="10" max="300" value="100" step="1" disabled>
+          </div>
+          <div class="grid2">
+            <label class="fld"><span>平移 X</span><input id="pdx" type="number" value="0" step="0.5"><em>mm</em></label>
+            <label class="fld"><span>平移 Y</span><input id="pdy" type="number" value="0" step="0.5"><em>mm</em></label>
+          </div>
+          <div class="grid2">
+            <label class="fld"><span>旋转</span><input id="prot" type="number" value="0" min="-180" max="180" step="1"><em>°</em></label>
+            <label class="chk" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="pkeep" checked><span>保持比例</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ 贴合 -->
+      <section class="card" id="cardFit">
+        <h2><i>3</i>贴合方式</h2>
+        <div class="modes" id="modes">
+          <button class="mode on" data-mode="flat">
+            <b>平面拼色</b><span>底板挖空，图案成为共面拼块 · 换色边界最干净</span>
+          </button>
+          <button class="mode" data-mode="relief">
+            <b>表面浮雕</b><span>底板完整，图案凸起贴在表面 · 需 2–3 层高</span>
+          </button>
+          <button class="mode" data-mode="engrave">
+            <b>浅槽雕刻</b><span>只挖顶层，图案填在槽里 · 省料、表面齐平有层次</span>
+          </button>
+        </div>
+        <div class="grid2" id="reliefRow" style="display:none">
+          <label class="fld"><span>浮雕高度</span><input id="reliefH" type="number" value="0.8" min="0.2" max="6" step="0.1"><em>mm</em></label>
+        </div>
+        <div class="grid2" id="engraveRow" style="display:none">
+          <label class="fld"><span>槽深</span><input id="engraveD" type="number" value="0.6" min="0.2" max="2" step="0.1"><em>mm</em></label>
+        </div>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="merge" checked><span>按图案颜色合并部件</span></label>
+          <label class="chk"><input type="checkbox" id="cutGap"><span>图案在扇形间隙处断开</span></label>
+          <label class="chk"><input type="checkbox" id="flip"><span>反转 180°（图案面朝下贴热床打印）</span></label>
+        </div>
+        <div class="grid3">
+          <label class="fld"><span>最小面积</span><input id="minArea" type="number" value="0.5" min="0" max="20" step="0.1"><em>mm²</em></label>
+          <label class="fld"><span>部件上限</span><input id="maxParts" type="number" value="1200" min="4" max="3000" step="50"></label>
+          <label class="fld"><span>预分配耗材</span><select id="preEx">
+            <option value="1" selected>不预分配（推荐）</option>
+            <option value="4">1–4 循环</option>
+            <option value="2">1–2 循环</option>
+          </select></label>
+        </div>
+      </section>
+
+      <p class="foot-note">纯前端运行，数据不出本机 · 单位 mm</p>
+    </div>
+    <div class="dock">
+      <div class="dock-row">
+        <label class="fld" style="margin:0"><span>热床中心</span><input id="cx" type="number" value="128" step="1"><em>mm</em></label>
+        <label class="fld" style="margin:0"><span>&nbsp;</span><input id="cy" type="number" value="128" step="1"><em>mm</em></label>
+        <button class="ghost" id="btnStl" title="每个部件一个 STL + 说明">STL 包</button>
+      </div>
+      <button class="primary" id="btnExport">生成 3MF（一个对象 · 多部件）</button>
+      <div class="status" id="status">参数改动会实时重建预览。</div>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <div class="gb-grid" aria-hidden="true"></div>
+    <canvas id="view"></canvas>
+
+    <div class="hud">
+      <div class="stat"><b id="stParts">–</b><span>部件</span></div>
+      <div class="stat"><b id="stTris">–</b><span>三角面</span></div>
+      <div class="stat" id="stCheckWrap"><b id="stCheck">–</b><span>网格自检</span></div>
+    </div>
+
+    <div class="viewtools">
+      <button id="btnTop" class="on">俯视</button>
+      <button id="btnIso">斜视</button>
+      <span class="sep"></span>
+      <button id="btnBlock" class="on" title="切换：只显示分块 / 显示配色">分块</button>
+      <button id="btnReset">重置视角</button>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="warns hide" id="warns"></div>
+    <div class="toast" id="toast"></div>
+    <div class="busy hide" id="busy"><span class="ui-shm busy-bar"></span><span class="ui-shm-text">正在重新计算…</span></div>
+  </main>
+</div>
+
+<div class="modal hide" id="modal">
+  <div class="modal-box">
+    <header><h3>使用说明</h3><button class="ghost sm" id="btnCloseHelp">✕</button></header>
+    <div class="modal-body">
+      <h4>一、这个工具生成什么</h4>
+      <p>一个 3MF 文件，里面是 <b>1 个对象 + N 个独立部件</b>（Sector_1…、ColorLayer_1…）。每个部件都能在 Bambu Studio 的「对象」列表里单独指派 AMS 耗材，切片时按部件分色，不需要手动涂色。</p>
+
+      <h4>二、导入与指派颜色</h4>
+      <ol>
+        <li>Bambu Studio → 文件 → 导入 → 选 <code>multicolor_disc_with_pattern.3mf</code>（或直接拖进窗口）。</li>
+        <li>左侧「对象」面板展开该对象，会看到一列部件（Sector_1…）；点每个部件右侧的耗材圆点，选 AMS 槽位。</li>
+        <li>8 个扇形就选 8 次；颜色相同的部件可以选同一个槽位。改完在切片预览里确认分色。</li>
+        <li>想整体换色：选中对象本身（父级）后统一设置，再单独改个别部件。</li>
+        <li>切片预览里检查分色边界；「平面拼色」模式下各部件共面、互不重叠，边界最干净。</li>
+      </ol>
+
+      <h4>三、拼豆网格（像素格）</h4>
+      <p>把圆片切成 n×n 个小方格，是「拼豆 / 像素画」的做法：</p>
+      <ul>
+        <li><b>没上传图案</b>：每个格子都是独立部件，导入 Bambu 后逐格指定耗材（格数别开太大，12×12≈130 格）。</li>
+        <li><b>先上传 SVG/PNG 再切到拼豆网格</b>：按图案的色块给格子归组，一个色块＝一个部件，
+          合并后一般只有 4–6 个部件，点几次就填完色。图形边界会呈阶梯状（这就是拼豆的味道）。</li>
+        <li>圆片外缘仍按整圆裁切，不会是方的；格子越大越像像素画，越小越细腻。</li>
+        <li>配合「表面浮雕」模式，小方格会凸起贴在底板上，更像真的拼豆板。</li>
+      </ul>
+
+      <h4>四、唱片预设与厚度分层</h4>
+      <ul>
+        <li><b>唱片预设</b>：305 / 250 / 200 / 170 mm，中心孔 7.5mm，点一下直径和孔就设好。</li>
+        <li><b>厚度层数</b>：每层 0.20mm，1–5 层；厚度 = 层数 × 0.2mm（想手动填厚度就直接改厚度框）。</li>
+        <li><b>累加</b>：一份图案做厚（单层平面拼色）。</li>
+        <li><b>叠加</b>：<b>每层各自记住一套图案配置</b>，Z 向叠起来；层中心在 0.1 / 0.3 / 0.5…，
+          导出是一个对象里的多个部件，导入后逐层指定耗材。</li>
+        <li>叠加模式下画布会<b>并排显示每个层各自的盘子</b>，点盘子或标签就切到那层去改图案；
+          <b>等分数 N 逐层独立</b>（切到哪层，N 就显示那层的值）。</li>
+        <li>每层都能用扇形 / 上传图案 / 内置纹理 / 拼豆网格 / 文字，切走再切回来配置仍然在。</li>
+      </ul>
+
+      <h4>五、文字转纹路</h4>
+      <p>「图案 / 纹理」卡里选 <b>文字</b> 标签，输入中文或英文即可生成可打印的文字几何：</p>
+      <ul>
+        <li><b>环绕一圈</b>：沿圆弧排一行，字随弧转（专辑名 / 徽章那种）。可调半径、起始角、字头朝外或朝内。</li>
+        <li><b>双环环绕</b>：两行，外圈字头朝外、内圈字头朝内，各占半圈——像纪念币的双圈文字。</li>
+        <li><b>横排</b>：水平多行，用回车换行；太长会被圆边裁掉，注意字号。</li>
+        <li><b>环形重复</b>：一句话绕一圈重复 N 次，放不下会自动减少次数。</li>
+      </ul>
+      <p>默认<b>每个字一个独立部件</b>（Text_1、Text_2…），导入拓竹后可以给每个字母单独指定耗材，
+      例如把 M 填成红色、其余白色。字形里的封闭区域（像 O、口、田的里面）会露出底板颜色，
+      所以一个字母天然可以有两色效果。若只想整段一个颜色，把「拆分方式」改成「整段合成一个部件」。</p>
+
+      <h4>六、预览默认「分块」不上色</h4>
+      <p>右上角的 <b>分块 / 配色</b> 按钮控制预览方式：</p>
+      <ul>
+        <li><b>分块（默认）</b>：整片统一浅色，只画分块线——扇形边界、图案轮廓、拼豆格子都只显示线，方便检查「分成几块、边界在哪」。颜色留到拓竹里自己填。</li>
+        <li><b>配色</b>：按部件的预览色显示（上传的 SVG/PNG 会显示它自己的颜色），用来核对图案是否正确。</li>
+      </ul>
+
+      <h4>七、三种贴合模式</h4>
+      <p><b>平面拼色（默认）</b>：图案覆盖的区域会从扇形底板上布尔挖空，图案自己成为同厚度拼块。所有部件同层、共面，AMS 换色边界最锐利，颜色最饱和。</p>
+      <p><b>浅槽雕刻</b>：只挖掉顶层（槽深 0.2–0.8mm），槽底保留底色，图案块填在槽里、表面齐平。比整片挖穿省料，线条纹样看起来更自然；颜色饱和度和平面拼色一样。</p>
+      <p><b>表面浮雕</b>：底板保持完整，图案以 0.6–1.0mm 凸起贴在表面。适合「图案压在表面」的直观效果，但换色处会有层纹台阶。</p>
+      <p class="hint">浮雕块与底板之间自动留 0.01mm 间隙：两个面完全共面时，切片软件会把贴合面判成内部面，表现为「图案穿到底下」，留一层看不见的缝就能避免。</p>
+
+      <h4>八、图案库：不用再导出文件</h4>
+      <p>「图案 / 纹理」里的 <b>图案库</b> 页签分三块，点一下就直接套到圆片上按线条切割：</p>
+      <ul>
+        <li><b>魔法阵</b>：12 个原型 × 20 变体 = 240 式，滑条调变体和密度，拖动后自动重新生成。</li>
+        <li><b>封面纹样</b>：12 种唱片版式（黑胶经典 / 对开跨页 / 图画碟 / 7 寸单曲 / CD 光盘盒 / 日版动画 DVD /
+          蓝光限定 / 日本腰封 / 磁带 / MD 迷你碟 / 极简现代 / 曲目环），都是圆内构图。</li>
+        <li><b>图案库</b>：30 种单件图案（星芒、月相、蝶翼、樱花、猫耳、唱片、时钟、腰封…）。</li>
+      </ul>
+      <p>想用自己画的 SVG 也可以，「上传图案」里拖进去即可。上传图案与图案库现在走的是同一套新内核：
+      <b>线条是刀，不是色块</b>。切割槽宽与细节强度在「上传图案 → 切割参数」里调。</p>
+
+      <h4>九、上传的 SVG 会被怎么处理（新内核）</h4>
+      <ul>
+        <li><b>所有可见几何一视同仁</b>：描边线稿取中心线、填充形状取外轮廓，都汇入同一组「刀路」；
+          不再按颜色分组，也没有「后画压先画」。</li>
+        <li><b>全部刀路先一次性合并成切割带</b>，交叉处自然融合，不会在交点断口；
+          再用圆片减去切割带，剩下的每个连通封闭区域就是一个 <code>Cell_NN</code> 部件。</li>
+        <li><b>线条本身</b>成为一个 <code>Lines</code> 部件（通常上黑色）。勾选「线条也拆成多个部件」
+          会把线条按连通分量拆成 <code>Line_NN</code>，可做多色描边。</li>
+        <li><b>白底背景</b>：铺满画布的大矩形默认忽略，否则整片圆盘会被白色吃掉。</li>
+        <li><b>文字转曲</b>：勾选后把 <code>&lt;text&gt;</code> 栅格化成字形轮廓并入刀路，
+          标题会变成可单独上色的字块；封闭字腔（O、口、田）天然能出两色效果。</li>
+        <li><b>细节强度</b>：简 / 标准 / 精细三档决定微小分区是被吸收进线条带还是保留。
+          块数越少越好上色，块数越多越还原原图；实测同一魔法阵约 7 / 19 / 64 块。</li>
+        <li><b>面积守恒</b>：所有分区面积 + 线条带面积 = 圆片面积（误差 &lt; 0.5%），
+          小分区不会被丢掉形成破洞，而是被线条吸收。</li>
+      </ul>
+
+      <h4>十、部件太多怎么办</h4>
+      <ul>
+        <li>勾选「按图案颜色合并部件」：同色区域并成一个部件（棋盘格 16 块 → 2 块）。</li>
+        <li>提高「最小面积」过滤：丢掉 &lt; 0.5mm² 的碎块。</li>
+        <li>降低纹理的格子数 / 环数，或降低位图矢量化精度。</li>
+        <li>部件数超过上限时不会导出坏文件，会先提示。</li>
+      </ul>
+
+      <h4>十一、参数要点</h4>
+      <ul>
+        <li><b>扇形间隙填 0</b>（默认）就是一个完整无缝的圆；想减少 AMS 溢色才填 0.1–0.2mm 留一道细缝。</li>
+        <li><b>耗材默认不预分配</b>：导入后每个扇形都是 1 号，你在「对象」列表里点每个部件右侧的耗材圆点，逐个换成想要的颜色即可。</li>
+        <li><b>厚度</b>建议 ≥ 0.8mm（4 层 0.2mm），否则薄片容易翘。</li>
+        <li><b>浮雕高度</b>至少 2–3 个层高（0.6mm 以上），否则换色不干净。</li>
+        <li><b>反转 180°</b>：把模型绕 X 轴翻转，图案面落到 Z=0 直接贴热床。适合想要热床底面纹理、或让第一层颜色最饱满的场合；打印完把件翻过来，图案仍然是正的。开启后预览里看到的是背面。</li>
+        <li>上传的位图会先缩到设定分辨率再矢量化，240px 对应 60mm 圆片约 0.25mm/像素。</li>
+      </ul>
+
+      <h4>十二、备选输出</h4>
+      <p>「分部件 STL 压缩包」里每个部件一个 STL + README。STL 不含部件归属信息，导入后需要在 Bambu Studio 里把多个部件组合成一个对象（全选 → 右键 → 合并）。</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/vendor/clipper.js"></script>
+<script src="js/vendor/earcut.min.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/jszip.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/pattern-svg.js"></script>
+<script src="js/cut-core.js"></script>
+<script src="js/trace-clean.js"></script>
+<script src="js/pattern-lib.js"></script>
+<script src="js/magic-lib.js"></script>
+<script src="js/cover-lib.js"></script>
+<script src="js/pattern-raster.js"></script>
+<script src="js/pattern-text.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/threemf.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui-extra.js"></script>
+<script src="js/ui-mode.js"></script>
+<script src="js/bridge.js?v=20261106c"></script>
+</body>
+</html>

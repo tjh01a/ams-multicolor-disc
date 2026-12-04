@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <rect x="0" y="0" width="600" height="600" fill="#ffffff"/>
+  <circle cx="300" cy="300" r="270" fill="none" stroke="#111111" stroke-width="3"/>
+  <text x="300" y="205" font-family="serif" font-size="96" text-anchor="middle" fill="#111111">魔法阵</text>
+  <text x="300" y="345" font-family="serif" font-size="110" font-weight="bold" text-anchor="middle" fill="#111111">ABC</text>
+  <text x="300" y="455" font-family="serif" font-size="46" text-anchor="middle" fill="#111111">MOONLIGHT CIRCLE</text>
+</svg>

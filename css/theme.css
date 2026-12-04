@@ -1,0 +1,282 @@
+/* ============================================================================
+   theme.css — 「魔法阵 × 花样唱片」联合主题
+   只覆盖颜色 / 圆角 / 阴影 / 渐变等表现层，不改任何布局尺寸与 DOM 结构，
+   因此不会影响 app.js 里的任何逻辑。加载顺序在 style.css 之后。
+   ============================================================================ */
+
+:root {
+  --bg: #f4f1ec;
+  --bg-2: #fbf9f6;
+  --panel: #fffdfa;
+  --line: #e9e1d9;
+  --line-2: #d9cec3;
+  --ink: #241f2b;
+  --ink-2: #5a5265;
+  --muted: #8d8595;
+  --accent: #9c3f78;
+  --accent-d: #7d2f60;
+  --accent-soft: #f8e9f2;
+  --warn: #b4470c;
+  --warn-soft: #fdf1e7;
+  --ok: #2f7d5e;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(60, 40, 55, .09);
+}
+
+html, body {
+  background:
+    radial-gradient(1100px 560px at 82% -12%, #f9ecf4 0%, rgba(249, 236, 244, 0) 62%),
+    radial-gradient(900px 520px at 4% 108%, #edf1f8 0%, rgba(237, 241, 248, 0) 58%),
+    var(--bg);
+}
+
+/* ---------------------------------------------------------------- 品牌区 */
+.brand .mark {
+  background: linear-gradient(140deg, #b5568f, #6f2a58);
+  box-shadow: 0 6px 16px rgba(156, 63, 120, .28);
+}
+.brand h1 { letter-spacing: .01em; }
+.brand .sub, .brand small { color: var(--muted); }
+
+/* ---------------------------------------------------------------- 卡片 */
+.card {
+  border-color: var(--line);
+  box-shadow: 0 2px 10px rgba(60, 40, 55, .045);
+  border-radius: var(--radius);
+}
+.card h2 i {
+  background: linear-gradient(140deg, #b5568f, #7d2f60);
+  box-shadow: 0 3px 8px rgba(156, 63, 120, .25);
+}
+.card h2 { letter-spacing: .01em; }
+
+/* ---------------------------------------------------------------- 页签 */
+.tabs { background: #f1ece5; }
+.tabs button { border-radius: 9px; }
+.tabs button.on {
+  background: linear-gradient(140deg, #b5568f, #8a3670);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(156, 63, 120, .22);
+}
+
+/* ---------------------------------------------------------------- 模式卡 */
+.mode { border-radius: 11px; }
+.mode.on {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #fdf4f9, #f8e9f2);
+  box-shadow: inset 0 0 0 1px rgba(156, 63, 120, .18);
+}
+
+/* ---------------------------------------------------------------- 按钮 */
+button.primary,
+.dock .primary {
+  background: linear-gradient(140deg, #b5568f, #7d2f60);
+  box-shadow: 0 8px 22px rgba(156, 63, 120, .26);
+  border-radius: 11px;
+  letter-spacing: .02em;
+}
+button.primary:hover,
+.dock .primary:hover { filter: brightness(1.06); }
+button.ghost { border-radius: 10px; }
+
+/* ---------------------------------------------------------------- 输入 / 滑条 */
+.fld input[type=number],
+.fld select,
+.fld textarea {
+  border-radius: 9px;
+  border-color: var(--line-2);
+  background: #fff;
+}
+.fld input[type=number]:focus,
+.fld select:focus,
+.fld textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(156, 63, 120, .12);
+}
+.fld input[type=range] { accent-color: var(--accent); }
+
+/* 自定义滑条（若旧样式用了 webkit 伪元素，这里统一成紫色） */
+input[type=range]::-webkit-slider-thumb {
+  background: linear-gradient(140deg, #b5568f, #7d2f60) !important;
+  box-shadow: 0 2px 6px rgba(156, 63, 120, .35) !important;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  background: #e9e1d9 !important;
+}
+
+/* ---------------------------------------------------------------- 拖拽区 */
+.drop {
+  border-radius: 12px;
+  border-color: var(--line-2);
+  background: linear-gradient(180deg, #fffdfa, #faf6f1);
+}
+.drop:hover, .drop.over {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, #fdf4f9, #f8e9f2);
+}
+
+/* ---------------------------------------------------------------- 图案库格子 */
+.libCell {
+  border-radius: 9px;
+  background: #fff;
+  border-color: var(--line);
+}
+.libCell:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(156, 63, 120, .12);
+}
+.libCell span { color: var(--muted); }
+
+/* ---------------------------------------------------------------- 状态 / 统计 */
+.stat.ok, #stCheckWrap.ok { color: var(--ok); }
+.status { color: var(--ink-2); }
+.foot-note { color: var(--muted); }
+
+/* 预览舞台：加一层柔光，让圆片更有"展台"感 */
+#view, .view, .stage {
+  background:
+    radial-gradient(720px 460px at 50% 42%, #fdfbf8 0%, rgba(253, 251, 248, 0) 70%),
+    linear-gradient(180deg, #f7f4ef, #efeae3);
+}
+
+/* ============================================================================
+   P5 第二阶段：深色模式 / 参数卡折叠 / 顶部快捷入口
+   ============================================================================ */
+
+/* ---------- 顶部快捷入口 ---------- */
+.brand .acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+a.ghost.sm,
+button.ghost.sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  transition: color .15s, border-color .15s, background .15s, transform .15s;
+}
+a.ghost.sm:hover,
+button.ghost.sm:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+/* ---------- 参数卡折叠 ---------- */
+.card > h2 {
+  cursor: pointer;
+  user-select: none;
+}
+.card > h2::after {
+  content: '⌄';
+  float: right;
+  font-size: 13px;
+  line-height: 1.2;
+  opacity: .45;
+  transition: transform .2s ease;
+}
+.card.collapsed > h2::after {
+  transform: rotate(-90deg);
+}
+.card.collapsed > *:not(h2) {
+  display: none !important;
+}
+.card.collapsed {
+  padding-bottom: 12px;
+}
+
+/* ---------- 深色模式 ---------- */
+html[data-theme="dark"] {
+  --bg: #171319;
+  --bg-2: #1d1820;
+  --panel: #221c26;
+  --line: #332b39;
+  --line-2: #443a4c;
+  --ink: #f0eaf2;
+  --ink-2: #c2b8ca;
+  --muted: #8f8499;
+  --accent: #d98ab9;
+  --accent-d: #c06f9f;
+  --accent-soft: #3a2432;
+  --warn: #e08a52;
+  --warn-soft: #3a2a1e;
+  --ok: #6cc39b;
+  --radius: 14px;
+  --shadow: 0 12px 34px rgba(0, 0, 0, .45);
+}
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 560px at 82% -12%, #2a1c26 0%, rgba(42, 28, 38, 0) 62%),
+    radial-gradient(900px 520px at 4% 108%, #1b2230 0%, rgba(27, 34, 48, 0) 58%),
+    var(--bg);
+  color: var(--ink);
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-box,
+html[data-theme="dark"] #panel {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+html[data-theme="dark"] .drop,
+html[data-theme="dark"] .libCell,
+html[data-theme="dark"] .mode,
+html[data-theme="dark"] .seg button,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #1b1620;
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+html[data-theme="dark"] .libCell svg {
+  background: #0f0c12;
+  border-radius: 8px;
+}
+html[data-theme="dark"] .modal {
+  background: rgba(8, 6, 10, .72);
+}
+
+/* 深色模式下把亮色硬编码的表单/模式卡压回深色（选择器带上 html 提高优先级） */
+html[data-theme="dark"] .fld input[type=number],
+html[data-theme="dark"] .fld select,
+html[data-theme="dark"] .fld textarea {
+  background: #1b1620;
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+html[data-theme="dark"] .fld input[type=number]::placeholder,
+html[data-theme="dark"] .fld textarea::placeholder { color: var(--muted); }
+html[data-theme="dark"] .mode.on {
+  background: linear-gradient(180deg, #33222e, #3a2432);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(217, 138, 185, .22);
+}
+html[data-theme="dark"] .fld > span,
+html[data-theme="dark"] .mode span,
+html[data-theme="dark"] .hint,
+html[data-theme="dark"] .subhead { color: var(--ink-2); }
+html[data-theme="dark"] .mode b,
+html[data-theme="dark"] .card h2,
+html[data-theme="dark"] .brand h1 { color: var(--ink); }
+html[data-theme="dark"] .tabs button:not(.on) { color: var(--ink-2); }
+html[data-theme="dark"] .seg button { color: var(--ink-2); }
+html[data-theme="dark"] .seg button.on { color: #fff; }
+html[data-theme="dark"] .libCell span { color: var(--ink-2); }
+html[data-theme="dark"] .dock,
+html[data-theme="dark"] #hud,
+html[data-theme="dark"] .legend { background: var(--panel); border-color: var(--line); }

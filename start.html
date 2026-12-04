@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正在打开 · 花样唱片</title>
+<!--
+  启动页说明：
+  主程序文件名是「花样唱片.html」（中文），而 Windows 的 .url 快捷方式会把
+  percent-encoded 的中文按本地代码页解读成乱码，所以桌面图标指向这个纯 ASCII 的启动页，
+  由浏览器自己完成跳转（浏览器按 UTF-8 解析，不会有编码问题）。
+  想直接打开主程序也可以，双击 花样唱片.html 即可。
+-->
+<meta http-equiv="refresh" content="0; url=花样唱片.html">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(900px 520px at 78% -10%, #f9ecf4 0%, rgba(249,236,244,0) 60%),
+                radial-gradient(760px 460px at 6% 110%, #edf1f8 0%, rgba(237,241,248,0) 58%),
+                #f4f1ec;
+    color: #4a4055;
+    font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .box { text-align: center; }
+  .disc {
+    width: 74px; height: 74px; margin: 0 auto 14px;
+    border-radius: 50%;
+    background: conic-gradient(#d96aa8 0 25%, #e0a33c 0 50%, #3fa8a0 0 75%, #5b6bd0 0 100%);
+    box-shadow: 0 8px 22px rgba(120, 70, 100, .22), inset 0 0 0 3px rgba(255,255,255,.7);
+    position: relative;
+    animation: spin 1.6s linear infinite;
+  }
+  .disc::after {
+    content: ''; position: absolute; inset: 27px; border-radius: 50%;
+    background: #f6f0e9; box-shadow: inset 0 0 0 3px rgba(34,24,32,.18);
+  }
+  .disc::before {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
+    margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #221820; z-index: 2;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .disc { animation: none; } }
+  h1 { font-size: 15px; margin: 0 0 4px; font-weight: 600; color: #241f2b; }
+  p { margin: 0; font-size: 12.5px; color: #8d8595; }
+  a { color: #9c3f78; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="disc"></div>
+    <h1>正在打开花样唱片…</h1>
+    <p>如果没有自动跳转，点这里 <a href="花样唱片.html">进入主程序</a></p>
+  </div>
+  <script>
+    // 优先用 JS 跳转（比 meta refresh 更快，也不会留历史记录）
+    location.replace('花样唱片.html');
+  </script>
+</body>
+</html>
